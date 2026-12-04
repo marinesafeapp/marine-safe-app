@@ -39,24 +39,24 @@ button { cursor: pointer; }
   display: flex; flex-direction: column; overflow: hidden;
   color: var(--foam);
   background:
-    radial-gradient(90% 50% at 50% calc(112% - var(--p) * 34%), #fff6c8 0%, var(--sun) 14%, var(--coral) 36%, transparent 62%),
-    radial-gradient(55% 40% at 100% 0%, #6d35ff 0%, transparent 58%),
-    radial-gradient(40% 30% at 0% 18%, rgba(255, 90, 54, .45) 0%, transparent 70%),
-    linear-gradient(180deg, #120826 0%, #3a1468 46%, #8a2450 100%);
+    radial-gradient(72% 36% at 50% calc(120% - var(--p) * 18%), rgba(240, 150, 64, .5) 0%, rgba(210, 78, 42, .22) 36%, transparent 64%),
+    radial-gradient(55% 40% at 100% 0%, rgba(109, 53, 255, .55) 0%, transparent 58%),
+    radial-gradient(40% 30% at 0% 18%, rgba(255, 90, 54, .16) 0%, transparent 70%),
+    linear-gradient(180deg, #120826 0%, #2a1248 48%, #3a1838 100%);
 }
-@media (min-width: 520px) { .app { border-inline: 2px solid #ffd36a; } }
+@media (min-width: 520px) { .app { border-inline: 2px solid rgba(255, 196, 92, .45); } }
 .app::before {
   content: ""; position: absolute; z-index: 0; left: 50%;
-  width: min(340px, 86vw); height: min(340px, 86vw); border-radius: 50%;
+  width: min(280px, 72vw); height: min(280px, 72vw); border-radius: 50%;
   top: auto;
-  bottom: calc(-150px + var(--p) * 130px);
-  transform: translateX(-50%) scale(calc(.9 + var(--p) * .25));
-  background: radial-gradient(circle, #fff8dc 0%, var(--sun) 36%, var(--coral) 64%, transparent 70%);
-  opacity: 1;
+  bottom: calc(-160px + var(--p) * 64px);
+  transform: translateX(-50%) scale(calc(.9 + var(--p) * .14));
+  background: radial-gradient(circle, rgba(255, 176, 78, .62) 0%, rgba(214, 96, 46, .32) 44%, rgba(160, 52, 36, .1) 66%, transparent 74%);
+  opacity: .85;
   pointer-events: none;
   transition: bottom 1s var(--ease), transform 1s var(--spring);
 }
-.app.full::before { box-shadow: 0 0 80px 20px rgba(255, 197, 61, .45); }
+.app.full::before { box-shadow: 0 0 36px 6px rgba(232, 140, 58, .2); }
 #view { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 #view > * { flex: 1; min-height: 0; }
 

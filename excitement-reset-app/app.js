@@ -43,6 +43,7 @@ function ensureFocus() {
   if (focus === null) focus = 1;
 }
 
+const LIFT = "This brings you closer";
 const STAR = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.2l2.1 6.2H18.6l-5.2 3.8 2 6.3L10 13.8 4.6 17.5l2-6.3L1.4 7.4h6.5z"/></svg>`;
 function mast(right) {
   return `<div class="mast"><b>${STAR}Excitement Reset</b><span>${right}</span></div>`;
@@ -103,7 +104,7 @@ function viewToday() {
         ${pips(n)}
       </header>
       <div class="stage-body">
-        <p class="kick">Step ${n} of 7</p>
+        <p class="kick">${LIFT}</p>
         <div class="stage-num" aria-hidden="true">${pad2(n)}</div>
         <h2>${esc(s.short)}</h2>
         <p class="lead">${esc(s.daily)}</p>
@@ -138,7 +139,7 @@ function viewComplete(when) {
         <p class="lead">${esc(q)}</p>
       </div>
       <footer class="stage-foot">
-        <button class="go next" data-pip="1"><span>Look back at step one</span></button>
+        <button class="go next" data-pip="1"><span>Look back at the start</span></button>
         <button class="texty" data-undo="7">Undo the last step</button>
       </footer>
     </section>`;
@@ -155,7 +156,7 @@ function viewSteps() {
       </header>
       <div class="stairs">${STEPS.map((x, k) => `<button class="${x.n === methodN ? "on" : ""}" style="--c:${COL[k]}" data-jump="${x.n}" aria-label="Step ${x.n}">${x.n}</button>`).join("")}</div>
       <article class="detail">
-        <p class="kick">Step ${s.n}</p>
+        <p class="kick">${LIFT}</p>
         <h2>${esc(s.name)}</h2>
         <ol>${s.actions.map((a) => `<li>${esc(a)}</li>`).join("")}</ol>
         <p class="ins"><b>Shortcut</b>${esc(s.tip.shortcut)}</p>
