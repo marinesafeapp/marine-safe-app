@@ -2,8 +2,9 @@ const STEPS = [
   {
     n: 1, name: "Pause & Realign", short: "Pause & Realign",
     icon: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
-    daily: "Take 5 quiet minutes. What is draining me right now?",
+    daily: "Five quiet minutes. What is draining you right now?",
     prompt: "What's draining me?",
+    examples: ["Back-to-back meetings with no room to breathe", "Scrolling my phone late at night", "Saying yes to things I don't want to do", "A decision I keep putting off"],
     actions: [
       "Schedule uninterrupted reflection time.",
       "Review your life honestly.",
@@ -15,8 +16,9 @@ const STEPS = [
   {
     n: 2, name: "Reconnect With Joy", short: "Reconnect With Joy",
     icon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    daily: "Do one joy-filled thing today, however small.",
+    daily: "Do one thing that makes you feel alive, however small.",
     prompt: "What gave me joy today?",
+    examples: ["A slow coffee in the sun", "Ten minutes on my guitar", "A walk with no destination", "Laughing with a friend"],
     actions: [
       "List what makes you feel alive.",
       "Revisit hobbies and curiosities.",
@@ -28,8 +30,9 @@ const STEPS = [
   {
     n: 3, name: "Choose Your Direction", short: "Choose Direction",
     icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
-    daily: "Read your North Star. Make one choice that points toward it.",
+    daily: "Make one choice that points toward your North Star.",
     prompt: "The choice I made toward my direction:",
+    examples: ["Said no to a meeting that didn't matter", "Spent the morning on my main project", "Booked time with someone I love", "Turned down a shiny distraction"],
     actions: [
       "Define your North Star.",
       "Choose 3\u20135 core life priorities.",
@@ -41,8 +44,9 @@ const STEPS = [
   {
     n: 4, name: "Design Your Life On Purpose", short: "Design On Purpose",
     icon: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 9h6M9 13h6"/>',
-    daily: "Protect one block of time or energy for what matters.",
+    daily: "Protect one block of time for what matters.",
     prompt: "The block I protected:",
+    examples: ["6:30 to 7:30am: exercise, phone off", "Two focused hours before email", "Friday evening: no work", "A 20-minute walk at lunch"],
     actions: [
       "Define your ideal life blueprint.",
       "Set clear goals in each area.",
@@ -54,8 +58,9 @@ const STEPS = [
   {
     n: 5, name: "Take Bold, Consistent Action", short: "Bold, Consistent Action",
     icon: '<path d="M3 20h5v-4h5v-4h5V8h3"/><path d="M21 8V3"/>',
-    daily: "Identify the next smallest step. Do it today.",
+    daily: "Pick the next smallest step. Do it today.",
     prompt: "My smallest step today:",
+    examples: ["Write one paragraph", "Book the appointment", "Take a ten-minute walk", "Send the email I've been avoiding"],
     actions: [
       "Identify the next smallest step.",
       "Do it today.",
@@ -67,8 +72,9 @@ const STEPS = [
   {
     n: 6, name: "Measure What Matters", short: "Measure What Matters",
     icon: '<path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/>',
-    daily: "Celebrate one win and note what isn't working. Do the weekly check-in on the Week tab.",
+    daily: "Name one win. Do your weekly check-in on the Week tab.",
     prompt: "Today's win:",
+    examples: ["Kept my promise to exercise", "Did the hard task first", "Had a real conversation", "Went to bed on time"],
     actions: [
       "Define your key life metrics.",
       "Review weekly.",
@@ -80,8 +86,9 @@ const STEPS = [
   {
     n: 7, name: "Evolve & Keep It Alive", short: "Evolve & Keep It Alive",
     icon: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>',
-    daily: "Reflect. What did I learn today, and what will I adapt?",
+    daily: "What did you learn today? What will you adapt?",
     prompt: "What I learned:",
+    examples: ["I need a break before 3pm, not after", "Small steps beat big plans", "Mornings are my best thinking time", "I do more when I say no more"],
     actions: [
       "Reflect monthly.",
       "Learn and adapt.",

@@ -69,94 +69,126 @@ function headlineHTML(n) {
     return i % 2 ? `<em>${html}</em>` : html;
   }).join(" ");
 }
-function sunY(n) { return 218 - (122 / 7) * n; }
+const SUN_Y0 = 186, SUN_Y1 = 108;
+function sunY(n) { return SUN_Y0 - ((SUN_Y0 - SUN_Y1) / 7) * n; }
 
 function scene() {
   let rays = "";
   for (let i = 0; i < 7; i++) {
     const a = Math.PI + (i * Math.PI) / 6, c = Math.cos(a), s = Math.sin(a);
-    rays += `<line class="ray" data-ray="${i + 1}" x1="${(c * 58).toFixed(1)}" y1="${(s * 58).toFixed(1)}" x2="${(c * 80).toFixed(1)}" y2="${(s * 80).toFixed(1)}"/>`;
+    rays += `<line class="ray" data-ray="${i + 1}" x1="${(c * 78).toFixed(1)}" y1="${(s * 78).toFixed(1)}" x2="${(c * 102).toFixed(1)}" y2="${(s * 102).toFixed(1)}"/>`;
   }
   return `<svg class="scene" viewBox="0 0 390 260" aria-hidden="true">
-    <g class="sun" id="sun" style="transform:translate(195px,218px)">
-      <circle class="glow" r="46" fill="#EF4B24"/>
+    <g class="sun" id="sun" style="transform:translate(195px,262px)">
+      <circle class="glow" r="66"/>
       ${rays}
-      <circle r="44" fill="#EF4B24"/>
-      <circle r="33" fill="none" stroke="#16130F" stroke-width="1.5" opacity=".28"/>
-      <circle r="21" fill="none" stroke="#16130F" stroke-width="1.5" opacity=".2"/>
+      <circle class="sunbody" r="62"/>
+      <circle r="46" fill="none" stroke="#16130F" stroke-width="1.5" opacity=".25"/>
+      <circle r="30" fill="none" stroke="#16130F" stroke-width="1.5" opacity=".18"/>
     </g>
-    <path d="M0 178L44 140L96 106L168 166L200 174L252 152L304 124L352 158L390 142V260H0Z" fill="#0E4B47"/>
-    <path d="M96 106V74" stroke="#16130F" stroke-width="3"/>
-    <path d="M96 74L124 82L96 90Z" fill="#16130F"/>
-    <path d="M0 204L68 168L128 194L200 174L262 198L330 170L390 192V260H0Z" fill="#16130F"/>
-    <text class="lab" x="20" y="212">Steps today</text>
-    <text x="20" y="246"><tspan class="cnt" id="cnt">0</tspan><tspan class="cnt-s">/7</tspan></text>
-    <text class="lab" x="370" y="212" text-anchor="end">Day streak</text>
-    <text x="370" y="246" text-anchor="end"><tspan class="cnt" id="str">0</tspan></text>
+    <path d="M0 170L46 132L98 100L168 160L200 176L254 150L306 120L354 152L390 136V260H0Z" fill="#0E4B47"/>
+    <path d="M98 100V68" stroke="#16130F" stroke-width="3"/>
+    <path d="M98 68L126 76L98 84Z" fill="#16130F"/>
+    <path d="M0 208L68 178L128 200L200 186L262 204L330 178L390 198V260H0Z" fill="#16130F"/>
+    <text class="lab" x="20" y="222">Today</text>
+    <text x="20" y="254"><tspan class="cnt" id="cnt">0</tspan><tspan class="cnt-s">/7</tspan></text>
+    <text class="lab" x="370" y="222" text-anchor="end">Day streak</text>
+    <text x="370" y="254" text-anchor="end"><tspan class="cnt" id="str">0</tspan></text>
   </svg>`;
 }
 
+const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg>`;
+function currentStep() {
+  const d = day(), u = STEPS.find((s) => !d.done[s.n]);
+  return u ? u.n : 0;
+}
+function nextHTML() {
+  const n = currentStep();
+  if (!n) {
+    return `<div class="nx"><p class="kick">Day complete</p><h2>All seven.</h2><p class="nx-d">That's a day designed on purpose. See you tomorrow.</p><button class="link2" data-undo>Undo last step</button></div>`;
+  }
+  const s = STEPS[n - 1];
+  return `<div class="nx">
+    <div class="nx-h"><span class="tile">${pad2(n)}</span><p class="kick">Step ${n} of 7 \u2014 Up next</p></div>
+    <button class="nx-t" data-select="${n}"><h2>${esc(s.short)}</h2><p class="nx-d">${esc(s.daily)}</p></button>
+    <button class="go" data-toggle="${n}"><span>Done</span>${CHECK}</button>
+    <button class="link2" data-select="${n}">Open step and add a note \u2192</button>
+  </div>`;
+}
+function paintNext(anim) {
+  const el = $("#next");
+  if (!el) return;
+  const n = currentStep(), i = n - 1;
+  el.style.setProperty("--c", n ? COL[i][0] : "var(--ink)");
+  el.style.setProperty("--on", n ? COL[i][1] : "var(--saffron)");
+  if (!anim) { el.innerHTML = nextHTML(); return; }
+  el.classList.add("out");
+  setTimeout(() => { el.innerHTML = nextHTML(); el.classList.remove("out"); }, 170);
+}
+function paintList() {
+  const d = day(), cur = currentStep();
+  $$(".r").forEach((r) => {
+    const n = +r.dataset.r, on = !!d.done[n];
+    r.classList.toggle("done", on);
+    r.classList.toggle("cur", n === cur && !on);
+    $(".b", r).setAttribute("aria-pressed", on);
+  });
+}
+
 function viewToday() {
-  const key = dayKey(), d = day(key), now = new Date();
+  const d = day(dayKey()), now = new Date();
   const bars = [...Array(14)].map((_, i) => {
     const c = doneCount(dayKey(shift(now, i - 13)));
     const cls = i === 13 ? "t" : c === 0 ? "z" : "";
     return `<i class="${cls}" style="--i:${i};height:${c === 0 ? 4 : 8 + (c / 7) * 92}%" title="${c}/7"></i>`;
   }).join("");
-  const rows = STEPS.map((s, i) => {
-    const on = !!d.done[s.n], note = d.notes[s.n] || "";
-    return `<article class="row ${on ? "done" : ""} ${note ? "has-note" : ""}" data-row="${s.n}" style="${stepStyle(i)}">
-      <div class="num" aria-hidden="true">${pad2(s.n)}</div>
-      <div class="main" role="button" tabindex="0" data-expand="${s.n}" aria-label="Add a note for ${esc(s.short)}">
-        <h3>${esc(s.short)}</h3>
-        <p class="daily">${esc(s.daily)}</p>
-        <p class="pv">${esc(note)}</p>
-        <span class="hint">+ Add a note</span>
-        <div class="nb"><div><input class="note" data-note="${s.n}" placeholder="${esc(s.prompt)}" value="${esc(note)}" maxlength="140" aria-label="${esc(s.prompt)}"></div></div>
-      </div>
-      <button class="box" data-toggle="${s.n}" aria-pressed="${on}" aria-label="Mark ${esc(s.short)} done"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg></button>
-    </article>`;
-  }).join("");
+  const rows = STEPS.map((s, i) => `
+    <article class="r ${d.done[s.n] ? "done" : ""}" data-r="${s.n}" style="${stepStyle(i)}">
+      <button class="t" data-select="${s.n}"><span class="n">${pad2(s.n)}</span><h3>${esc(s.short)}</h3></button>
+      <button class="b" data-toggle="${s.n}" aria-pressed="${!!d.done[s.n]}" aria-label="Mark ${esc(s.short)} done">${CHECK}</button>
+    </article>`).join("");
   return `
     <section class="hero" id="hero">
       ${mast(now.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }))}
       <h2 class="headline" id="headline">${headlineHTML(0)}</h2>
       ${scene()}
     </section>
-    <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+    <section class="next" id="next" aria-live="polite"></section>
+    <section class="seven">
+      <p class="kick"><span>All seven</span><span>Tap one to open it</span></p>
+      <div class="list7">${rows}</div>
+    </section>
     <section class="strip">
       <div class="top"><p class="kick">Last 14 days</p><p class="kick">Today in red</p></div>
       <div class="bars14">${bars}</div>
-    </section>
-    <section class="seven">
-      <p class="kick"><span>The seven, in order</span><span>Tap to tick</span></p>
-      ${rows}
     </section>`;
 }
 
-let headKey = -1, tickKey = "";
+let headKey = -1;
 function paintToday() {
   const hero = $("#hero");
   if (!hero) return;
   const key = dayKey(), d = day(key);
   const n = doneCount(key);
   hero.style.setProperty("--p", n / 7);
+  hero.classList.toggle("late", n >= 5);
   hero.classList.toggle("full", n === 7);
   $("#sun").style.transform = `translate(195px, ${sunY(n)}px)`;
   $$(".ray").forEach((r) => {
     const on = !!d.done[r.dataset.ray];
-    r.style.setProperty("--d", on ? ".35s" : "0s");
+    r.style.setProperty("--d", on ? ".3s" : "0s");
     r.classList.toggle("on", on);
   });
   $("#cnt").textContent = n;
   $("#str").textContent = streak();
   if (headKey !== n) { headKey = n; $("#headline").innerHTML = headlineHTML(n); }
-  const t = n === 7 ? "A day designed on purpose" : state.northStar ? `North Star \u2014 ${state.northStar}` : "Set your North Star in Mine";
-  if (tickKey !== t) {
-    tickKey = t;
-    $("#tick").innerHTML = `<span>${esc(t)}</span>`.repeat(6);
-  }
 }
+function setDone(n, v) {
+  day().done[n] = v; save();
+  if (v) buzz();
+  paintToday(); paintList(); paintNext(true);
+}
+function tickStep(n) { setDone(n, !day().done[n]); }
 
 /* ---------- Method ---------- */
 function viewSteps() {
@@ -173,7 +205,7 @@ function viewSteps() {
     ${STEPS.map((s, i) => `
       <article class="blk" id="blk${s.n}" style="${stepStyle(i)}">
         <button class="bh" data-fw="${s.n}" aria-expanded="false">
-          <span class="bn">${s.n}</span><span class="bt">${esc(s.name)}</span><span class="pm" aria-hidden="true"></span>
+          <span class="bn">${pad2(s.n)}</span><span class="bt">${esc(s.name)}</span><span class="pm" aria-hidden="true"></span>
         </button>
         <div class="bx"><div><div class="in">
           <ol>${s.actions.map((a) => `<li>${esc(a)}</li>`).join("")}</ol>
@@ -181,6 +213,7 @@ function viewSteps() {
             <p class="kick">Expert tip</p>
             <dl><dt>Insight</dt><dd>${esc(s.tip.insight)}</dd><dt>Mistake</dt><dd>${esc(s.tip.mistake)}</dd><dt>Shortcut</dt><dd>${esc(s.tip.shortcut)}</dd></dl>
           </div>
+          <button class="practise" data-select="${s.n}">Practise this step <span aria-hidden="true">\u2192</span></button>
         </div></div></div>
       </article>`).join("")}`;
 }
@@ -281,6 +314,105 @@ function viewMe() {
     </section>`;
 }
 
+/* ---------- Single-step view ---------- */
+let svEl = null, svN = 0;
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function svButton(n) {
+  const on = !!day().done[n];
+  return on ? `<button class="go undo" data-svdone><span>Done. Tap to undo</span></button>` : `<button class="go" data-svdone><span>Mark done</span>${CHECK}</button>`;
+}
+function svInner(n) {
+  const s = STEPS[n - 1], d = day(), note = d.notes[n] || "";
+  return `
+    <div class="sv-top">
+      <button class="sv-back" data-svclose><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+      <span class="sv-count">${pad2(n)} / 07</span>
+    </div>
+    <div class="sv-pips" role="group" aria-label="Steps">${STEPS.map((x) => `<button data-svgo="${x.n}" class="${d.done[x.n] ? "done" : ""} ${x.n === n ? "cur" : ""}" aria-label="Step ${x.n}: ${esc(x.short)}"></button>`).join("")}</div>
+    <div class="sv-body svin">
+      <div class="sv-num" aria-hidden="true">${pad2(n)}</div>
+      <h2>${esc(s.name)}</h2>
+      <p class="sv-lead">${esc(s.daily)}</p>
+      ${n === 3 && state.northStar ? `<p class="ns">\u201C${esc(state.northStar)}\u201D</p>` : ""}
+      <p class="kick">Need a spark? Tap one</p>
+      <div class="eg">${s.examples.map((e) => `<button data-eg="${esc(e)}" class="${e === note ? "on" : ""}">${esc(e)}</button>`).join("")}</div>
+      <label class="kick" for="svnote">${esc(s.prompt)}</label>
+      <textarea id="svnote" data-note="${n}" rows="2" maxlength="140" placeholder="e.g. ${esc(s.examples[0])}">${esc(note)}</textarea>
+    </div>
+    <div class="sv-foot svin">
+      <p class="sv-ins"><b>Insight</b>${esc(s.tip.insight)}</p>
+      ${svButton(n)}
+    </div>`;
+}
+function openStep(n, origin) {
+  if (svEl) return;
+  const el = document.createElement("div");
+  el.className = "sv"; el.id = "sv"; el.tabIndex = -1;
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", `Step ${n}: ${STEPS[n - 1].name}`);
+  el.style.setProperty("--c", COL[n - 1][0]); el.style.setProperty("--on", COL[n - 1][1]);
+  el.innerHTML = svInner(n);
+  $(".app").appendChild(el);
+  svEl = el; svN = n;
+  document.body.style.overflow = "hidden";
+  if (origin && !reduced()) {
+    const r = origin.getBoundingClientRect(), b = el.getBoundingClientRect();
+    el.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, b.right - r.right)}px ${Math.max(0, window.innerHeight - r.bottom)}px ${Math.max(0, r.left - b.left)}px)`;
+    void el.offsetWidth;
+    el.classList.add("opening");
+    el.style.clipPath = "inset(0px 0px 0px 0px)";
+    setTimeout(() => { el.classList.remove("opening"); el.style.clipPath = ""; }, 720);
+  }
+  history.pushState({ sv: n }, "");
+  el.focus({ preventScroll: true });
+}
+function showStep(n, dir) {
+  if (!svEl || n === svN) return;
+  svN = n;
+  svEl.style.setProperty("--c", COL[n - 1][0]); svEl.style.setProperty("--on", COL[n - 1][1]);
+  svEl.style.setProperty("--dir", dir);
+  svEl.setAttribute("aria-label", `Step ${n}: ${STEPS[n - 1].name}`);
+  svEl.innerHTML = svInner(n);
+}
+function nextUndone(from) {
+  const d = day();
+  for (let k = 1; k < 7; k++) { const n = ((from - 1 + k) % 7) + 1; if (!d.done[n]) return n; }
+  return 0;
+}
+function svDone() {
+  const n = svN, was = !!day().done[n];
+  setDone(n, !was);
+  $$(".sv-pips button", svEl).forEach((b) => b.classList.toggle("done", !!day().done[+b.dataset.svgo]));
+  const btn = $(".go", svEl);
+  if (was) { btn.outerHTML = svButton(n); return; }
+  btn.classList.add("ok");
+  btn.innerHTML = `<span>Done</span>${CHECK}`;
+  setTimeout(() => {
+    if (!svEl || svN !== n) return;
+    const nxt = nextUndone(n);
+    nxt ? showStep(nxt, 1) : closeStep();
+  }, reduced() ? 150 : 850);
+}
+function svExample(btn) {
+  const ta = $("#svnote", svEl), v = btn.dataset.eg;
+  ta.value = ta.value === v ? "" : v;
+  day().notes[svN] = ta.value; save();
+  $$("[data-eg]", svEl).forEach((b) => b.classList.toggle("on", b.dataset.eg === ta.value));
+}
+function closeStep() {
+  if (!svEl) return;
+  if (history.state && history.state.sv) history.back(); else closeStepNow();
+}
+function closeStepNow() {
+  if (!svEl) return;
+  const el = svEl; svEl = null; svN = 0;
+  document.body.style.overflow = "";
+  el.classList.add("closing");
+  setTimeout(() => el.remove(), reduced() ? 0 : 320);
+}
+window.addEventListener("popstate", closeStepNow);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && svEl) closeStep(); });
+
 /* ---------- Shell ---------- */
 const VIEWS = { today: viewToday, steps: viewSteps, week: viewWeek, me: viewMe };
 
@@ -290,7 +422,7 @@ function render(animate) {
   $$(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   $(".tabs").style.setProperty("--i", TABS.indexOf(tab));
   if (animate) { view.classList.add("enter"); setTimeout(() => view.classList.remove("enter"), 900); }
-  if (tab === "today") { headKey = -1; tickKey = ""; requestAnimationFrame(() => requestAnimationFrame(paintToday)); }
+  if (tab === "today") { headKey = -1; paintNext(false); paintList(); requestAnimationFrame(() => requestAnimationFrame(paintToday)); }
 }
 function go(next) {
   if (!TABS.includes(next)) next = "today";
@@ -301,22 +433,19 @@ function go(next) {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("button, a, [data-expand]");
+  const t = e.target.closest("button, a");
   if (!t) return;
   if (t.dataset.tab) return go(t.dataset.tab);
-  if (t.dataset.toggle) {
-    const n = t.dataset.toggle, d = day();
-    d.done[n] = !d.done[n]; save();
-    const row = t.closest(".row");
-    row.classList.toggle("done", d.done[n]);
-    t.setAttribute("aria-pressed", d.done[n]);
-    if (d.done[n]) buzz();
-    return paintToday();
-  }
-  if (t.dataset.expand && !e.target.closest("input")) {
-    const row = t.closest(".row");
-    const open = row.classList.toggle("open");
-    if (open) setTimeout(() => $("input", row).focus({ preventScroll: true }), 120);
+  if (t.dataset.toggle) return tickStep(+t.dataset.toggle);
+  if (t.dataset.select) return openStep(+t.dataset.select, t.closest(".r, .blk, .next") || t);
+  if (t.dataset.svclose !== undefined) return closeStep();
+  if (t.dataset.svgo) return showStep(+t.dataset.svgo, +t.dataset.svgo > svN ? 1 : -1);
+  if (t.dataset.svdone !== undefined) return svDone();
+  if (t.dataset.eg !== undefined) return svExample(t);
+  if (t.dataset.undo !== undefined) {
+    const d = day(), last = [...STEPS].reverse().find((s) => d.done[s.n]);
+    if (last) { d.done[last.n] = false; save(); }
+    paintToday(); paintList(); paintNext(true);
     return;
   }
   if (t.dataset.fw) {
@@ -341,8 +470,6 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  const main = e.target.closest("[data-expand]");
-  if (main && e.target === main && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); main.click(); }
   const meter = e.target.closest(".meter");
   if (meter && ["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp"].includes(e.key)) {
     e.preventDefault();
@@ -387,9 +514,7 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.note) {
     day().notes[t.dataset.note] = t.value; save();
-    const row = t.closest(".row");
-    $(".pv", row).textContent = t.value;
-    row.classList.toggle("has-note", !!t.value.trim());
+    $$("[data-eg]", svEl || document).forEach((b) => b.classList.toggle("on", b.dataset.eg === t.value));
   } else if (t.dataset.north !== undefined) { state.northStar = t.value; save(); }
   else if (t.dataset.design) { state.design[t.dataset.design] = t.value; save(); }
   else if (t.dataset.monthly) { state.monthly[monthKey()][t.dataset.monthly] = t.value; save(); }
