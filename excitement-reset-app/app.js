@@ -4,9 +4,11 @@ const TABS = ["today", "steps", "week", "me"];
 let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
 let focus = null;
 let methodN = 1;
+let summaryOpen = false;
+let resetArmed = false;
 
-const COL = ["#ff5a36", "#ffc53d", "#fff3bf", "#3ee0c3", "#ff8a5b", "#ffe08a", "#ff5a36"];
-const AREA_COL = { health: "#ff5a36", growth: "#3ee0c3", relationships: "#ffc53d", experiences: "#ff8a5b", meaning: "#fff3bf" };
+const COL = ["#ff5a36", "#ffc53d", "#e7b84a", "#3ee0c3", "#ff8a5b", "#ffe08a", "#ff5a36"];
+const AREA_COL = { health: "#ff5a36", growth: "#3ee0c3", relationships: "#ffc53d", experiences: "#ff8a5b", meaning: "#e7b84a" };
 const AREA_HEX = AREA_COL;
 
 function load() {
@@ -81,7 +83,7 @@ function pips(current) {
 function stageButton(n) {
   const on = !!day().done[n];
   if (!on) return `<button class="go" data-advance="${n}"><span>Done</span>${CHECK}</button>`;
-  if (n < 7) return `<button class="go next" data-pip="${n + 1}"><span>Next step</span></button>`;
+  if (n < 7) return `<button class="go next" data-pip="${n + 1}"><span>Keep going</span></button>`;
   return `<button class="go next" data-finish><span>Close the day</span></button>`;
 }
 
@@ -96,7 +98,9 @@ function viewToday() {
   const s = STEPS[n - 1];
   const note = day().notes[n] || "";
   const src = sparks(n);
-  const north = n === 3 && state.northStar ? `<p class="ns">“${esc(state.northStar)}”</p>` : "";
+  const north = n !== 3 ? "" : state.northStar.trim()
+    ? `<p class="ns">“${esc(state.northStar.trim())}”</p>`
+    : `<button type="button" class="hint" data-tab="me">Set your North Star on Mine</button>`;
   return `
     <section class="stage" style="--c:${COL[n - 1]}">
       <header class="stage-top">
@@ -184,7 +188,7 @@ function viewWeek() {
   return `
     <section class="fit week">
       <header class="fit-head">
-        ${mast(wk.slice(5))}
+        ${mast("Week " + wk.slice(6))}
         <h1>This <em>week.</em></h1>
       </header>
       <div class="week-grid">
@@ -196,7 +200,7 @@ function viewWeek() {
           </div>`).join("")}
         </div>
       </div>
-      <div class="cols" aria-label="Last seven days">${days.map((w, i) => `<div class="${i === 6 ? "t" : ""}" title="${w.c}/7"><i style="height:${Math.max(w.c / 7, 0.08) * 100}%"></i><span>${w.d.toLocaleDateString("en-GB", { weekday: "narrow" })}</span></div>`).join("")}</div>
+      <div class="cols" aria-label="Last seven days">${days.map((w, i) => `<div class="${i === 6 ? "t" : ""}" title="${w.c}/7"><i style="height:${Math.max(w.c / 7, 0.08) * 100}%"></i><span>${w.d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2)}</span></div>`).join("")}</div>
       <div class="month">${prompts.map(([k, l, q]) => `<label><span class="kick">${l}</span><input data-monthly="${k}" value="${esc(m[k] || "")}" placeholder="${q}" maxlength="80"></label>`).join("")}</div>
     </section>`;
 }
@@ -233,12 +237,12 @@ function viewMe() {
       <div class="mine-row">
         <div>
           <p class="kick">Priorities · ${pri.length} of 5</p>
-          <div class="chips">${pri.map((p, i) => `<span>${esc(p)}<button class="x" data-del="pri:${i}" aria-label="Remove ${esc(p)}">×</button></span>`).join("")}</div>
+          ${pri.length ? `<div class="chips">${pri.map((p, i) => `<span>${esc(p)}<button class="x" data-del="pri:${i}" aria-label="Remove ${esc(p)}">×</button></span>`).join("")}</div>` : `<p class="empty">None yet. Five is the limit.</p>`}
           ${pri.length < 5 ? `<form class="add" data-add="pri"><input placeholder="Add a priority" maxlength="60" required aria-label="Add a priority"><button>Add</button></form>` : ""}
         </div>
         <div>
           <p class="kick">Joy list</p>
-          <div class="chips joys">${state.joy.map((p, i) => `<span>${esc(p)}<button class="x" data-del="joy:${i}" aria-label="Remove ${esc(p)}">×</button></span>`).join("")}</div>
+          ${state.joy.length ? `<div class="chips joys">${state.joy.map((p, i) => `<span>${esc(p)}<button class="x" data-del="joy:${i}" aria-label="Remove ${esc(p)}">×</button></span>`).join("")}</div>` : `<p class="empty">None yet. They show up on step two.</p>`}
           <form class="add" data-add="joy"><input placeholder="Something that lights you up" maxlength="80" required aria-label="Add a joy"><button>Add</button></form>
         </div>
       </div>
@@ -252,17 +256,47 @@ function viewMe() {
 
 const VIEWS = { today: viewToday, steps: viewSteps, week: viewWeek, me: viewMe };
 
+function summaryHTML() {
+  const d = day();
+  const n = doneCount(dayKey());
+  const star = (state.northStar || "").trim();
+  const rows = STEPS.map((s) => {
+    const on = !!d.done[s.n];
+    const note = (d.notes[s.n] || "").trim();
+    return `<li class="${on ? "on" : ""}"><b>${pad2(s.n)}</b><span><em>${esc(s.short)}</em>${note ? `<small>${esc(note)}</small>` : ""}</span>${on ? CHECK : ""}</li>`;
+  }).join("");
+  const list = (items) => items.length ? esc(items.join(" · ")) : "None yet.";
+  return `
+    <section class="summary" role="dialog" aria-label="Today's summary">
+      <p class="kick">Today's summary</p>
+      <h2>${n ? n + " of 7 kept" : "Still open"}</h2>
+      <p class="sum-star">${star ? "“" + esc(star) + "”" : "No North Star yet."}</p>
+      <ul class="sum-steps">${rows}</ul>
+      <div class="sum-split">
+        <div><p class="kick">Priorities</p><p>${list(state.priorities)}</p></div>
+        <div><p class="kick">Joy</p><p>${list(state.joy)}</p></div>
+      </div>
+    </section>`;
+}
+
 function render() {
   const view = $("#view");
   view.innerHTML = VIEWS[tab]();
+  if (summaryOpen) view.insertAdjacentHTML("beforeend", summaryHTML());
   $$(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   $(".tabs").style.setProperty("--i", TABS.indexOf(tab));
+  const sum = $(".sumbtn");
+  if (sum) {
+    sum.setAttribute("aria-expanded", summaryOpen);
+    sum.textContent = summaryOpen ? "Close" : "Summary";
+  }
   syncSky();
   const body = $(".stage-body, .detail");
-  if (body && !reduced()) body.classList.add("swap");
+  if (body && !reduced() && !summaryOpen) body.classList.add("swap");
 }
 function go(next) {
   if (!TABS.includes(next)) next = "today";
+  summaryOpen = false;
   tab = next;
   history.replaceState(null, "", "#" + next);
   render();
@@ -277,6 +311,7 @@ function showStep(n) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button, a");
   if (!t) return;
+  if (t.dataset.summary !== undefined) { summaryOpen = !summaryOpen; render(); return; }
   if (t.dataset.tab) return go(t.dataset.tab);
   if (t.dataset.advance) {
     const n = +t.dataset.advance;
@@ -309,8 +344,18 @@ document.addEventListener("click", (e) => {
     (k === "pri" ? state.priorities : state.joy).splice(+i, 1);
     save(); return render();
   }
-  if (t.hasAttribute("data-reset") && confirm("Delete all your progress on this device?")) {
-    localStorage.removeItem(KEY); location.reload();
+  if (t.hasAttribute("data-reset")) {
+    if (!resetArmed) {
+      resetArmed = true;
+      t.textContent = "Tap again to erase";
+      setTimeout(() => {
+        resetArmed = false;
+        if (t.isConnected) t.textContent = "Reset all data";
+      }, 2800);
+      return;
+    }
+    localStorage.removeItem(KEY);
+    location.reload();
   }
 });
 
