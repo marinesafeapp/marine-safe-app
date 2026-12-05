@@ -116,7 +116,7 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
                     ),
                     SizedBox(height: 12),
                     Text(
-                      'On the Home tab: select a ramp, set your return ETA, tap START TRIP, then when you finish tap END TRIP and confirm. The trip will appear here.',
+                      'On the Home tab: select a ramp, set your return ETA, tap Start trip, then when you finish tap End trip and confirm. The trip will appear here.',
                       style: TextStyle(color: Colors.white54, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),

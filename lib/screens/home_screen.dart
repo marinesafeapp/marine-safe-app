@@ -857,20 +857,24 @@ class _HomeScreenState extends State<HomeScreen> {
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.redAccent.withValues(alpha:0.30),
+                                    backgroundColor: Colors.redAccent.withValues(alpha: 0.22),
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    elevation: 0,
+                                    minimumSize: const Size.fromHeight(48),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(18),
+                                      borderRadius: BorderRadius.circular(14),
                                     ),
                                   ),
                                   onPressed: () => controller.acknowledgeOverdue(context),
-                                  icon: const Icon(Icons.warning_rounded),
+                                  icon: const Icon(Icons.warning_rounded, size: 20),
                                   label: const Text(
-                                    "ACKNOWLEDGE OVERDUE",
+                                    "Acknowledge overdue",
                                     style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.3,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                      letterSpacing: 0.15,
                                     ),
                                   ),
                                 ),

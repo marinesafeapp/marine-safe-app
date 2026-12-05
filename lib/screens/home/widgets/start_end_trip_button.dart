@@ -15,36 +15,34 @@ class StartEndTripButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = tripActive ? Colors.redAccent : _startTripAccent;
-    final IconData icon = tripActive ? Icons.stop_circle_rounded : Icons.play_circle_rounded;
-    final String text = tripActive ? "END TRIP" : "START TRIP";
+    final Color color = tripActive ? const Color(0xFFE24B4B) : _startTripAccent;
+    final IconData icon = tripActive ? Icons.stop_rounded : Icons.play_arrow_rounded;
+    final String text = tripActive ? "End trip" : "Start trip";
 
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
-        icon: Icon(icon, size: 26),
-        label: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              letterSpacing: 0.4,
-              color: Colors.white,
-            ),
+        icon: Icon(icon, size: 20),
+        label: Text(
+          text,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            letterSpacing: 0.15,
           ),
         ),
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: const Size.fromHeight(48),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(14),
           ),
-          elevation: 8,
-          shadowColor: color.withValues(alpha:0.45),
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
     );
