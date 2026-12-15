@@ -76,9 +76,6 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             const SizedBox(height: 8),
 
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
-              ),
               onPressed: addContact,
               child: const Text("Add Contact"),
             ),

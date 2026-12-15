@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../theme/marine_buttons.dart';
+
 class PeopleOnBoardCard extends StatelessWidget {
   final bool tripActive;
   final int personsOnBoard;
@@ -64,17 +66,8 @@ class PeopleOnBoardCard extends StatelessWidget {
             ),
             OutlinedButton(
               onPressed: onEdit,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white24),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: const Text(
-                "Edit",
-                style: TextStyle(fontWeight: FontWeight.w900),
-              ),
+              style: MarineButtons.outlineNeutral(),
+              child: const Text("Edit"),
             ),
           ],
         ),

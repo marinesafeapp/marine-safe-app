@@ -174,14 +174,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _saving ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent.withValues(alpha:0.25),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
               child: Text(_saving ? "Saving..." : "Create Profile"),
             ),
           ),

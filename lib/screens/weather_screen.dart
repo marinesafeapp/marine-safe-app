@@ -894,7 +894,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           onPressed: _loadWeather,
                           icon: const Icon(Icons.refresh_rounded),
                           label: const Text("Retry"),
-                          style: TextButton.styleFrom(foregroundColor: _accent),
                         ),
                       ],
                     ),

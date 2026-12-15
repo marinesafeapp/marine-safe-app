@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../theme/marine_buttons.dart';
 import 'trip_prefs.dart';
 
 class PeopleOnBoardService {
@@ -37,10 +38,7 @@ class PeopleOnBoardService {
                           ? null
                           : () => setState(() => value = (value - 1).clamp(_min, _max)),
                       icon: const Icon(Icons.remove_rounded),
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size(52, 52),
-                        backgroundColor: Colors.white24,
-                      ),
+                      style: MarineButtons.stepper(),
                     ),
                     const SizedBox(width: 24),
                     SizedBox(
@@ -60,10 +58,7 @@ class PeopleOnBoardService {
                           ? null
                           : () => setState(() => value = (value + 1).clamp(_min, _max)),
                       icon: const Icon(Icons.add_rounded),
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size(52, 52),
-                        backgroundColor: Colors.white24,
-                      ),
+                      style: MarineButtons.stepper(),
                     ),
                   ],
                 ),

@@ -17,6 +17,7 @@ import '../services/home_notifications_service.dart';
 import '../services/exact_alarm_permission_service.dart';
 
 import '../../../services/fix_issue_router.dart';
+import '../../../theme/marine_buttons.dart';
 import '../../../screens/reliability/reliability_check_screen.dart';
 
 import '../widgets/compliance_disclaimer_dialog.dart';
@@ -621,10 +622,8 @@ If you are in immediate danger, call 000 or use VHF Channel 16 immediately.''',
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, null),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: Colors.white70),
-            ),
+            style: MarineButtons.text(foreground: Colors.white70),
+            child: const Text('Clear'),
           ),
           ElevatedButton(
             onPressed: () {

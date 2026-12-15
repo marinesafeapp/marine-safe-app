@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../theme/marine_buttons.dart';
+
 /// Screen for checking whether you can fish at your location — zones, "My location", zone maps.
 class CanWeFishHereScreen extends StatefulWidget {
   const CanWeFishHereScreen({super.key});
@@ -92,7 +94,8 @@ class _CanWeFishHereScreenState extends State<CanWeFishHereScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            style: MarineButtons.text(foreground: Colors.white54),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -106,7 +109,6 @@ class _CanWeFishHereScreenState extends State<CanWeFishHereScreen> {
               Navigator.pop(ctx);
               _openUrl(_zoningUrl);
             },
-            style: FilledButton.styleFrom(backgroundColor: _accent),
             child: const Text('Open zone map'),
           ),
         ],
@@ -227,11 +229,6 @@ class _CanWeFishHereScreenState extends State<CanWeFishHereScreen> {
                         onPressed: _checkMyLocation,
                         icon: const Icon(Icons.my_location_rounded, size: 20),
                         label: const Text('My location'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _accent,
-                          side: BorderSide(color: _accent.withValues(alpha: 0.6)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -240,10 +237,6 @@ class _CanWeFishHereScreenState extends State<CanWeFishHereScreen> {
                         onPressed: () => _openUrl(_zoningUrl),
                         icon: const Icon(Icons.map_rounded, size: 20),
                         label: const Text('Zone map'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _accent,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
                       ),
                     ),
                   ],
@@ -251,8 +244,7 @@ class _CanWeFishHereScreenState extends State<CanWeFishHereScreen> {
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => _openUrl(_gbrmpaZoningUrl),
-                  child: const Text('Great Barrier Reef zone maps',
-                      style: TextStyle(color: _accent)),
+                  child: const Text('Great Barrier Reef zone maps'),
                 ),
               ],
             ),

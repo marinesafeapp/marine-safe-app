@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/fix_issue_router.dart';
 import '../../services/reliability/reliability_check_service.dart';
+import '../../theme/marine_buttons.dart';
 
 /// Minimal UI to ensure overdue alerts work when the app is closed.
 /// Notifications must be granted to continue; battery and exact alarms are recommended.
@@ -27,7 +28,6 @@ class _ReliabilityCheckScreenState extends State<ReliabilityCheckScreen>
   bool _loading = true;
 
   static const Color _bg = Color(0xFF02050A);
-  static const Color _accent = Color(0xFF2CB6FF);
 
   @override
   void initState() {
@@ -154,18 +154,10 @@ class _ReliabilityCheckScreenState extends State<ReliabilityCheckScreen>
                         onPressed: () {
                           if (context.mounted) Navigator.pop(context, true);
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _accent,
-                          foregroundColor: Colors.white,
-                        ),
                         child: Text(
                           _status.notificationsGranted
                               ? "Continue"
                               : "Continue anyway",
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
                         ),
                       ),
                     ),
@@ -233,10 +225,7 @@ class _ReliabilityCheckScreenState extends State<ReliabilityCheckScreen>
             width: double.infinity,
             child: OutlinedButton(
               onPressed: onAction,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _accent,
-                side: const BorderSide(color: _accent),
-              ),
+              style: MarineButtons.outline(),
               child: Text(actionLabel),
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:marine_safe_app_fixed/theme/marine_buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -273,7 +274,8 @@ class ModeratorUserDetailsScreen extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text("End Trip", style: TextStyle(color: Colors.redAccent)),
+                        style: MarineButtons.text(foreground: MarineButtons.danger),
+                        child: const Text("End Trip"),
                       ),
                     ],
                   ),
@@ -299,12 +301,7 @@ class ModeratorUserDetailsScreen extends StatelessWidget {
                   : null,
               icon: const Icon(Icons.stop_circle_rounded),
               label: Text(tripActive ? "End Trip" : "Trip Ended"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent.withValues(alpha:tripActive ? 1 : 0.3),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              ),
+              style: MarineButtons.destructive(),
             ),
           ),
         ],
@@ -708,19 +705,11 @@ class ModeratorUserDetailsScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: OutlinedButton.icon(
                     onPressed: () => _copyCoordinates(context, lat, lng),
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     label: const Text("Copy Coords"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueAccent.withValues(alpha:0.2),
-                      foregroundColor: Colors.blueAccent,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.blueAccent.withValues(alpha:0.5)),
-                      ),
-                    ),
+                    style: MarineButtons.outline(),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -729,15 +718,7 @@ class ModeratorUserDetailsScreen extends StatelessWidget {
                     onPressed: () => _openInGoogleMaps(lat, lng),
                     icon: const Icon(Icons.map_rounded, size: 18),
                     label: const Text("Open Maps"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.greenAccent.withValues(alpha:0.2),
-                      foregroundColor: Colors.greenAccent,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.greenAccent.withValues(alpha:0.5)),
-                      ),
-                    ),
+                    style: MarineButtons.primary(),
                   ),
                 ),
               ],

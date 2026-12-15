@@ -17,6 +17,7 @@ import 'package:marine_safe_app_fixed/screens/home/widgets/start_end_trip_button
 import 'package:marine_safe_app_fixed/screens/home/widgets/trip_active_widgets.dart';
 import 'package:marine_safe_app_fixed/screens/home/services/battery_optimisation_service.dart';
 import 'package:marine_safe_app_fixed/screens/trip_status.dart';
+import 'package:marine_safe_app_fixed/theme/marine_buttons.dart';
 
 /// Trip tab index in MainShell bottom nav.
 const int _kTripTabIndex = 2;
@@ -502,7 +503,6 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               icon: Icon(Icons.my_location, size: 18, color: _accent),
               label: const Text("Use my location"),
-              style: TextButton.styleFrom(foregroundColor: _accent),
             ),
             if (favouriteRamps.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -715,18 +715,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
           const SizedBox(width: 6),
           OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white24),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
+            style: MarineButtons.outlineNeutral(),
             onPressed: onChange,
-            child: const Text(
-              "Change",
-              style: TextStyle(fontWeight: FontWeight.w900),
-            ),
+            child: const Text("Change"),
           ),
         ],
       ),
@@ -856,27 +847,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.redAccent.withValues(alpha: 0.22),
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    minimumSize: const Size.fromHeight(48),
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
+                                  style: MarineButtons.destructive(),
                                   onPressed: () => controller.acknowledgeOverdue(context),
                                   icon: const Icon(Icons.warning_rounded, size: 20),
-                                  label: const Text(
-                                    "Acknowledge overdue",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15,
-                                      letterSpacing: 0.15,
-                                    ),
-                                  ),
+                                  label: const Text("Acknowledge overdue"),
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -898,6 +872,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       TextButton(
                                         onPressed: () => Navigator.pop(ctx, true),
+                                        style: MarineButtons.text(foreground: MarineButtons.danger),
                                         child: const Text("End trip"),
                                       ),
                                     ],
@@ -960,6 +935,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ),
                                         TextButton(
                                           onPressed: () => Navigator.pop(ctx, true),
+                                          style: MarineButtons.text(foreground: MarineButtons.danger),
                                           child: const Text("End trip"),
                                         ),
                                       ],

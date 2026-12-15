@@ -226,11 +226,6 @@ class _EditRampScreenState extends State<EditRampScreen> {
 
   Widget saveButton() {
     return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.blueAccent,
-        padding: const EdgeInsets.symmetric(
-            vertical: 14, horizontal: 50),
-      ),
       onPressed: _save,
       child: const Text("Save Ramp"),
     );

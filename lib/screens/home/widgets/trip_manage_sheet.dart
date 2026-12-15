@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../theme/marine_buttons.dart';
+
 class TripManageSheet extends StatelessWidget {
   final String rampName;
   final DateTime eta;
@@ -192,10 +194,7 @@ class TripManageSheet extends StatelessWidget {
                 if (showAcknowledge) ...[
                   const SizedBox(height: 12),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
-                      foregroundColor: Colors.white,
-                    ),
+                    style: MarineButtons.destructive(),
                     onPressed: onAcknowledgeOverdue,
                     child: const Text('Acknowledge Overdue'),
                   ),
@@ -244,10 +243,7 @@ class TripManageSheet extends StatelessWidget {
 
                 // End trip (async)
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
-                  ),
+                  style: MarineButtons.inverse(),
                   onPressed: () async {
                     await onEndTrip();
                   },

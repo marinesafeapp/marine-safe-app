@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:marine_safe_app_fixed/models/ramp.dart';
 import 'package:marine_safe_app_fixed/data/ramp_data.dart';
+import '../../../theme/marine_buttons.dart';
 import '../home_widgets.dart';
 
 class RampCard extends StatelessWidget {
@@ -72,12 +73,7 @@ class RampCard extends StatelessWidget {
                   },
                   icon: Icon(Icons.my_location, size: 16, color: accent),
                   label: const Text("Use my location"),
-                  style: TextButton.styleFrom(
-                    foregroundColor: accent,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
+                  style: MarineButtons.textCompact(foreground: accent),
                 ),
             ],
           ),

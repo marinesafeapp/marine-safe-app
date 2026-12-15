@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import '../theme/marine_buttons.dart';
+
 class EmergencyBeaconScreen extends StatefulWidget {
   const EmergencyBeaconScreen({super.key});
 
@@ -53,17 +55,9 @@ class _EmergencyBeaconScreenState extends State<EmergencyBeaconScreen> {
             ),
             const SizedBox(height: 40),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 40, vertical: 20),
-              ),
+              style: MarineButtons.emergency(),
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                "STOP BEACON",
-                style: TextStyle(fontSize: 20),
-              ),
+              child: const Text("STOP BEACON"),
             )
           ],
         ),

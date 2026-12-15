@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../theme/marine_buttons.dart';
 import '../services/local_storage_service.dart';
 import '../services/user_profile_service.dart';
 import 'pro_screen.dart';
@@ -70,19 +72,13 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
                   icon: const Icon(Icons.workspace_premium_rounded),
                   label: Text.rich(
                     TextSpan(
-                      children: [
-                        const TextSpan(text: 'Marine ', style: TextStyle(color: Colors.white)),
-                        TextSpan(
-                          text: 'Safe',
-                          style: TextStyle(color: const Color(0xFF2CB6FF), fontWeight: FontWeight.w800),
-                        ),
-                        const TextSpan(text: ' Pro', style: TextStyle(color: Colors.white)),
+                      style: const TextStyle(color: MarineButtons.onAccent),
+                      children: const [
+                        TextSpan(text: 'Marine '),
+                        TextSpan(text: 'Safe', style: TextStyle(fontWeight: FontWeight.w900)),
+                        TextSpan(text: ' Pro'),
                       ],
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2CB6FF),
-                    foregroundColor: Colors.white,
                   ),
                 ),
               ],
