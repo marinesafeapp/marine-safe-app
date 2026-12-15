@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.escalateOverdueTrips = void 0;
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
 const params_1 = require("firebase-functions/params");
 const functions = require("firebase-functions");
@@ -28,15 +28,60 @@ function mapLink(lat, lng) {
         return "";
     return `https://maps.google.com/?q=${lat},${lng}`;
 }
-function buildPrimarySms(d, etaLocalStr, lastSeenStr, link) {
+/** Priority A: lastLat/lastLng. B: launchRampLat/launchRampLng. C: unavailable. */
+function resolveLocationForAlert(d) {
+    // Priority A: flat last-known location
+    if (d.lastLat != null && d.lastLng != null) {
+        const ts = d.lastLocationTimestamp;
+        return {
+            lat: d.lastLat,
+            lng: d.lastLng,
+            lastSeenStr: lastSeenLocal(ts ?? undefined),
+            isFallback: false,
+            fallbackLabel: "",
+        };
+    }
+    // Legacy: nested lastLocation
+    const loc = d.lastLocation;
+    if (loc?.lat != null && loc?.lng != null) {
+        const ts = loc.timestampUtc ?? loc.timestamp;
+        return {
+            lat: loc.lat,
+            lng: loc.lng,
+            lastSeenStr: lastSeenLocal(ts),
+            isFallback: false,
+            fallbackLabel: "",
+        };
+    }
+    // Priority B: launch ramp fallback
+    if (d.launchRampLat != null && d.launchRampLng != null) {
+        const name = (d.launchRampName ?? "Launch ramp").trim() || "Launch ramp";
+        return {
+            lat: d.launchRampLat,
+            lng: d.launchRampLng,
+            lastSeenStr: "—",
+            isFallback: true,
+            fallbackLabel: `Fallback location: ${name}`,
+        };
+    }
+    // Priority C: unavailable
+    return {
+        lat: undefined,
+        lng: undefined,
+        lastSeenStr: "—",
+        isFallback: false,
+        fallbackLabel: "",
+    };
+}
+function buildPrimarySms(d, etaLocalStr, resolved) {
     const skipperName = (d.name ?? "the skipper").trim() || "the skipper";
     const rampName = (d.rampName ?? "(ramp not set)").trim() || "(ramp not set)";
     const pob = d.personsOnBoard != null ? String(d.personsOnBoard) : "(unknown)";
-    const loc = d.lastLocation;
-    const lat = loc?.lat;
-    const lng = loc?.lng;
-    const lastLine = lat != null && lng != null
-        ? `Last known: ${lat},${lng} at ${lastSeenStr}\nMap: ${link}`
+    const link = mapLink(resolved.lat, resolved.lng);
+    const lastLine = resolved.lat != null && resolved.lng != null
+        ? resolved.isFallback
+            ? `${resolved.fallbackLabel}\nMap: ${link}`
+            : `Last known location: ${resolved.lat},${resolved.lng} at ${resolved.lastSeenStr}\nMap: ${link}`
         : "Last known location unavailable.";
     return (`Marine Safe ALERT: No check-in from ${skipperName} for 30 min after ETA.\n` +
         `Trip: ${rampName} return by ${etaLocalStr}\n` +
@@ -44,13 +89,13 @@ function buildPrimarySms(d, etaLocalStr, lastSeenStr, link) {
         `${lastLine}\n` +
         `Please try calling them now. If concerned, contact Marine Rescue / 000.`);
 }
-function buildAllContactsSms(d, etaLocalStr, lastSeenStr, link) {
+function buildAllContactsSms(d, etaLocalStr, resolved) {
     const skipperName = (d.name ?? "the skipper").trim() || "the skipper";
-    const loc = d.lastLocation;
-    const lat = loc?.lat;
-    const lng = loc?.lng;
-    const lastLine = lat != null && lng != null
-        ? `Last known: ${lat},${lng} at ${lastSeenStr}\nMap: ${link}`
+    const link = mapLink(resolved.lat, resolved.lng);
+    const lastLine = resolved.lat != null && resolved.lng != null
+        ? resolved.isFallback
+            ? `${resolved.fallbackLabel}\nMap: ${link}`
+            : `Last known location: ${resolved.lat},${resolved.lng} at ${resolved.lastSeenStr}\nMap: ${link}`
         : "Last known location unavailable.";
     return (`Marine Safe ALERT (Escalated): Still no reply from ${skipperName}.\n` +
         `ETA was ${etaLocalStr}. ${lastLine}\n` +
@@ -62,7 +107,7 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
     memory: "256MiB",
     secrets: [twilioAccountSid, twilioAuthToken, twilioFromNumber],
 }, async () => {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     const now = luxon_1.DateTime.utc();
     const thirtyMinutesAgo = now.minus({ minutes: 30 }).toJSDate();
     const fortyMinutesAgo = now.minus({ minutes: 40 }).toJSDate();
@@ -88,11 +133,8 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
         }
         const contacts = d.emergencyContacts ?? [];
         const primary = contacts.find((c) => c.isPrimary) ?? contacts[0];
-        const loc = d.lastLocation;
-        const ts = loc?.timestampUtc ?? loc?.timestamp;
         const etaLocalStr = etaLocal(d.etaUtc);
-        const lastSeenStr = lastSeenLocal(ts);
-        const link = mapLink(loc?.lat, loc?.lng);
+        const resolved = resolveLocationForAlert(d);
         // ETA + 30: primary only (lease + mark-sent-on-success)
         if (eta <= thirtyMinutesAgo && d.primarySmsSentAtUtc == null) {
             if (!primary?.phoneE164) {
@@ -118,21 +160,21 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
                 tx.update(doc.ref, {
                     primarySmsClaimExpiresAtMs: nowMs + CLAIM_LEASE_MS,
                     primarySmsToE164: to,
-                    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firestore_1.FieldValue.serverTimestamp(),
                     updatedAtMs: nowMs,
                 });
                 claimed = true;
             });
             if (claimed) {
-                const body = buildPrimarySms(d, etaLocalStr, lastSeenStr, link);
+                const body = buildPrimarySms(d, etaLocalStr, resolved);
                 const result = await (0, smsProvider_1.sendSms)(to, body);
                 if (result.ok) {
                     await doc.ref.update({
-                        primarySmsSentAtUtc: admin.firestore.FieldValue.serverTimestamp(),
+                        primarySmsSentAtUtc: firestore_1.FieldValue.serverTimestamp(),
                         primarySmsSid: result.sid,
                         primarySmsToE164: result.toE164,
                         primarySmsClaimExpiresAtMs: null,
-                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firestore_1.FieldValue.serverTimestamp(),
                         updatedAtMs: Date.now(),
                     });
                     functions.logger.info("Primary SMS sent", { tripId: id, stage: "primary", to: result.toE164, sid: result.sid });
@@ -140,7 +182,7 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
                 else {
                     await doc.ref.update({
                         primarySmsClaimExpiresAtMs: null,
-                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firestore_1.FieldValue.serverTimestamp(),
                         updatedAtMs: Date.now(),
                     });
                     functions.logger.error("Primary SMS send failed", { tripId: id, stage: "primary", to: result.toE164, error: result.error });
@@ -178,13 +220,13 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
                     allSmsClaimExpiresAtMs: nowMs + CLAIM_LEASE_MS,
                     allSmsTargetPhones: phones,
                     allSmsSidsByPhone: sidsByPhone,
-                    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firestore_1.FieldValue.serverTimestamp(),
                     updatedAtMs: nowMs,
                 });
                 claimed = true;
             });
             if (claimed && targetPhones.length > 0) {
-                const bodyAll = buildAllContactsSms(d, etaLocalStr, lastSeenStr, link);
+                const bodyAll = buildAllContactsSms(d, etaLocalStr, resolved);
                 let sentThisRun = 0;
                 let failedThisRun = 0;
                 for (const toRaw of targetPhones) {
@@ -195,7 +237,7 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
                         sentThisRun++;
                         await doc.ref.update({
                             [`allSmsSidsByPhone.${toRaw}`]: result.sid,
-                            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                            updatedAt: firestore_1.FieldValue.serverTimestamp(),
                             updatedAtMs: Date.now(),
                         });
                         sidsByPhone[toRaw] = result.sid;
@@ -209,9 +251,9 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
                 const allSucceeded = targetPhones.every((p) => Boolean(sidsByPhone[p]));
                 if (allSucceeded) {
                     await doc.ref.update({
-                        allSmsSentAtUtc: admin.firestore.FieldValue.serverTimestamp(),
+                        allSmsSentAtUtc: firestore_1.FieldValue.serverTimestamp(),
                         allSmsClaimExpiresAtMs: null,
-                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firestore_1.FieldValue.serverTimestamp(),
                         updatedAtMs: Date.now(),
                     });
                     functions.logger.info("All-contacts SMS stage complete", { tripId: id, targetCount: targetPhones.length, sentThisRun, failedThisRun });
@@ -219,7 +261,7 @@ exports.escalateOverdueTrips = (0, scheduler_1.onSchedule)({
                 else {
                     await doc.ref.update({
                         allSmsClaimExpiresAtMs: null,
-                        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firestore_1.FieldValue.serverTimestamp(),
                         updatedAtMs: Date.now(),
                     });
                     functions.logger.warn("All-contacts SMS stage incomplete (will retry)", { tripId: id, targetCount: targetPhones.length, sentThisRun, failedThisRun });

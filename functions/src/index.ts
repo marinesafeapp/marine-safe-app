@@ -1,6 +1,6 @@
-import * as admin from "firebase-admin";
+import { initializeApp } from "firebase-admin/app";
 import { escalateOverdueTrips } from "./escalateOverdueTrips";
 
-admin.initializeApp();
+initializeApp();
 
 export { escalateOverdueTrips };
