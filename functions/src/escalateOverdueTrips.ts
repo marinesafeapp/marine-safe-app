@@ -1,4 +1,4 @@
-import * as admin from "firebase-admin";
+import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret } from "firebase-functions/params";
 import * as functions from "firebase-functions";
@@ -15,11 +15,11 @@ const CLAIM_LEASE_MS = 2 * 60 * 1000;
 
 type TripDoc = {
   active?: boolean;
-  etaUtc?: admin.firestore.Timestamp | null;
-  acknowledgedAtUtc?: admin.firestore.Timestamp | null;
-  endedAtUtc?: admin.firestore.Timestamp | null;
-  primarySmsSentAtUtc?: admin.firestore.Timestamp | null;
-  allSmsSentAtUtc?: admin.firestore.Timestamp | null;
+  etaUtc?: Timestamp | null;
+  acknowledgedAtUtc?: Timestamp | null;
+  endedAtUtc?: Timestamp | null;
+  primarySmsSentAtUtc?: Timestamp | null;
+  allSmsSentAtUtc?: Timestamp | null;
   // Stage 1 (primary) tracking
   primarySmsClaimExpiresAtMs?: number | null;
   primarySmsToE164?: string | null;
@@ -33,7 +33,7 @@ type TripDoc = {
   // Single source of truth: flat last-known location (preferred over lastLocation)
   lastLat?: number | null;
   lastLng?: number | null;
-  lastLocationTimestamp?: admin.firestore.Timestamp | null;
+  lastLocationTimestamp?: Timestamp | null;
   lastLocationSource?: string | null;
   // Launch ramp fallback when GPS unavailable
   launchRampName?: string | null;
@@ -43,8 +43,8 @@ type TripDoc = {
   lastLocation?: {
     lat?: number;
     lng?: number;
-    timestamp?: admin.firestore.Timestamp;
-    timestampUtc?: admin.firestore.Timestamp;
+    timestamp?: Timestamp;
+    timestampUtc?: Timestamp;
     accuracyM?: number;
   } | null;
   name?: string;
@@ -52,12 +52,12 @@ type TripDoc = {
   personsOnBoard?: number;
 };
 
-function etaLocal(etaUtc: admin.firestore.Timestamp): string {
+function etaLocal(etaUtc: Timestamp): string {
   const dt = DateTime.fromJSDate(etaUtc.toDate(), { zone: "utc" }).setZone(TIMEZONE);
   return dt.toFormat("HH:mm dd LLL");
 }
 
-function lastSeenLocal(ts: admin.firestore.Timestamp | undefined): string {
+function lastSeenLocal(ts: Timestamp | undefined): string {
   if (!ts) return "—";
   const dt = DateTime.fromJSDate(ts.toDate(), { zone: "utc" }).setZone(TIMEZONE);
   return dt.toFormat("HH:mm dd LLL");
@@ -164,7 +164,7 @@ export const escalateOverdueTrips = onSchedule(
     secrets: [twilioAccountSid, twilioAuthToken, twilioFromNumber],
   },
   async () => {
-    const db = admin.firestore();
+    const db = getFirestore();
     const now = DateTime.utc();
     const thirtyMinutesAgo = now.minus({ minutes: 30 }).toJSDate();
     const fortyMinutesAgo = now.minus({ minutes: 40 }).toJSDate();
@@ -218,7 +218,7 @@ export const escalateOverdueTrips = onSchedule(
           tx.update(doc.ref, {
             primarySmsClaimExpiresAtMs: nowMs + CLAIM_LEASE_MS,
             primarySmsToE164: to,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
             updatedAtMs: nowMs,
           });
           claimed = true;
@@ -228,18 +228,18 @@ export const escalateOverdueTrips = onSchedule(
           const result = await sendSms(to, body);
           if (result.ok) {
             await doc.ref.update({
-              primarySmsSentAtUtc: admin.firestore.FieldValue.serverTimestamp(),
+              primarySmsSentAtUtc: FieldValue.serverTimestamp(),
               primarySmsSid: result.sid,
               primarySmsToE164: result.toE164,
               primarySmsClaimExpiresAtMs: null,
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
               updatedAtMs: Date.now(),
             });
             functions.logger.info("Primary SMS sent", { tripId: id, stage: "primary", to: result.toE164, sid: result.sid });
           } else {
             await doc.ref.update({
               primarySmsClaimExpiresAtMs: null,
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
               updatedAtMs: Date.now(),
             });
             functions.logger.error("Primary SMS send failed", { tripId: id, stage: "primary", to: result.toE164, error: result.error });
@@ -275,7 +275,7 @@ export const escalateOverdueTrips = onSchedule(
             allSmsClaimExpiresAtMs: nowMs + CLAIM_LEASE_MS,
             allSmsTargetPhones: phones,
             allSmsSidsByPhone: sidsByPhone,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
             updatedAtMs: nowMs,
           });
           claimed = true;
@@ -291,7 +291,7 @@ export const escalateOverdueTrips = onSchedule(
               sentThisRun++;
               await doc.ref.update({
                 [`allSmsSidsByPhone.${toRaw}`]: result.sid,
-                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                updatedAt: FieldValue.serverTimestamp(),
                 updatedAtMs: Date.now(),
               });
               sidsByPhone[toRaw] = result.sid;
@@ -305,16 +305,16 @@ export const escalateOverdueTrips = onSchedule(
           const allSucceeded = targetPhones.every((p) => Boolean(sidsByPhone[p]));
           if (allSucceeded) {
             await doc.ref.update({
-              allSmsSentAtUtc: admin.firestore.FieldValue.serverTimestamp(),
+              allSmsSentAtUtc: FieldValue.serverTimestamp(),
               allSmsClaimExpiresAtMs: null,
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
               updatedAtMs: Date.now(),
             });
             functions.logger.info("All-contacts SMS stage complete", { tripId: id, targetCount: targetPhones.length, sentThisRun, failedThisRun });
           } else {
             await doc.ref.update({
               allSmsClaimExpiresAtMs: null,
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
               updatedAtMs: Date.now(),
             });
             functions.logger.warn("All-contacts SMS stage incomplete (will retry)", { tripId: id, targetCount: targetPhones.length, sentThisRun, failedThisRun });

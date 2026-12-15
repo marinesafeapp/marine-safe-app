@@ -60,14 +60,12 @@ class NotificationScheduler {
     );
     if (whenTz.isBefore(tz.TZDateTime.now(tz.local))) return;
     await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      whenTz,
-      _defaultDetails(),
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: whenTz,
+      notificationDetails: _defaultDetails(),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       payload: payload,
     );
   }
@@ -76,7 +74,7 @@ class NotificationScheduler {
   Future<void> cancel(int id) async {
     if (kIsWeb) return;
     await _ensureInit();
-    await _plugin.cancel(id);
+    await _plugin.cancel(id: id);
   }
 
   /// Cancel all scheduled notifications (only those we manage; does not call plugin.cancelAll()).
@@ -85,7 +83,7 @@ class NotificationScheduler {
     if (kIsWeb) return;
     await _ensureInit();
     for (final id in ids) {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     }
   }
 
@@ -112,14 +110,12 @@ class NotificationScheduler {
       );
       if (!whenTz.isAfter(nowTz)) continue;
       await _plugin.zonedSchedule(
-        baseId + i,
-        title,
-        body,
-        whenTz,
-        _defaultDetails(),
+        id: baseId + i,
+        title: title,
+        body: body,
+        scheduledDate: whenTz,
+        notificationDetails: _defaultDetails(),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         payload: payload,
       );
     }

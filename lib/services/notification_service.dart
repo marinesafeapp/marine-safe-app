@@ -29,7 +29,7 @@ class NotificationsService {
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const settings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
 
     try {
       final android = _plugin.resolvePlatformSpecificImplementation<
@@ -67,14 +67,14 @@ class NotificationsService {
 
   Future<void> cancelTripNotifications() async {
     if (kIsWeb) return;
-    await _plugin.cancel(notifApproachingId);
-    await _plugin.cancel(notifOverdueId);
+    await _plugin.cancel(id: notifApproachingId);
+    await _plugin.cancel(id: notifOverdueId);
   }
 
   Future<void> cancelOverdueRepeats() async {
     if (kIsWeb) return;
     for (int id = overdueRepeatBase + 1; id <= overdueRepeatBase + 12; id++) {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     }
   }
 
@@ -107,25 +107,21 @@ class NotificationsService {
     Future<void> zonedSafe(int id, String title, String body, DateTime when, bool overdue) async {
       try {
         await _plugin.zonedSchedule(
-          id,
-          title,
-          body,
-          tz.TZDateTime.from(when, tz.local),
-          _details(overdue: overdue),
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime.from(when, tz.local),
+          notificationDetails: _details(overdue: overdue),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
         );
       } catch (_) {
         await _plugin.zonedSchedule(
-          id,
-          title,
-          body,
-          tz.TZDateTime.from(when, tz.local),
-          _details(overdue: overdue),
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime.from(when, tz.local),
+          notificationDetails: _details(overdue: overdue),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
         );
       }
     }

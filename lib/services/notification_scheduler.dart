@@ -45,7 +45,7 @@ class NotificationScheduler {
       requestBadgePermission: false,
     );
     const settings = InitializationSettings(android: androidInit, iOS: iosInit);
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
 
     try {
       final android = _plugin.resolvePlatformSpecificImplementation<
@@ -91,10 +91,10 @@ class NotificationScheduler {
   Future<void> cancelAllEscalation() async {
     if (kIsWeb) return;
     await init();
-    await _plugin.cancel(idDue);
-    await _plugin.cancel(idOverdue);
+    await _plugin.cancel(id: idDue);
+    await _plugin.cancel(id: idOverdue);
     for (int i = 1; i <= escalationCount; i++) {
-      await _plugin.cancel(escalationBase + i);
+      await _plugin.cancel(id: escalationBase + i);
     }
   }
 
@@ -108,14 +108,12 @@ class NotificationScheduler {
     if (when.isBefore(tz.TZDateTime.now(tz.local))) return;
 
     await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      when,
-      details,
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: when,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 

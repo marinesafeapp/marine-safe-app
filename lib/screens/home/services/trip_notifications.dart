@@ -29,7 +29,7 @@ class TripNotifications {
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const settings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
 
     try {
       final android = _plugin.resolvePlatformSpecificImplementation<
@@ -67,14 +67,14 @@ class TripNotifications {
 
   Future<void> cancelTripNotifications() async {
     if (kIsWeb) return;
-    await _plugin.cancel(_notifApproachingId);
-    await _plugin.cancel(_notifOverdueId);
+    await _plugin.cancel(id: _notifApproachingId);
+    await _plugin.cancel(id: _notifOverdueId);
   }
 
   Future<void> cancelOverdueRepeats() async {
     if (kIsWeb) return;
     for (int id = _overdueRepeatBase + 1; id <= _overdueRepeatBase + 12; id++) {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     }
   }
 
@@ -82,10 +82,10 @@ class TripNotifications {
   Future<void> showOverdueNow({required String rampName}) async {
     if (kIsWeb) return;
     await _plugin.show(
-      _notifOverdueId,
-      'Marine Safe',
-      'OVERDUE return from $rampName — open app to acknowledge',
-      _details(overdue: true),
+      id: _notifOverdueId,
+      title: 'Marine Safe',
+      body: 'OVERDUE return from $rampName — open app to acknowledge',
+      notificationDetails: _details(overdue: true),
     );
   }
 
@@ -98,25 +98,21 @@ class TripNotifications {
       final when = now.add(Duration(minutes: 5 * i));
       try {
         await _plugin.zonedSchedule(
-          _overdueRepeatBase + i,
-          'Marine Safe',
-          'OVERDUE return from $rampName — open app to acknowledge',
-          tz.TZDateTime.from(when, tz.local),
-          _details(overdue: true),
+          id: _overdueRepeatBase + i,
+          title: 'Marine Safe',
+          body: 'OVERDUE return from $rampName — open app to acknowledge',
+          scheduledDate: tz.TZDateTime.from(when, tz.local),
+          notificationDetails: _details(overdue: true),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
         );
       } catch (_) {
         await _plugin.zonedSchedule(
-          _overdueRepeatBase + i,
-          'Marine Safe',
-          'OVERDUE return from $rampName — open app to acknowledge',
-          tz.TZDateTime.from(when, tz.local),
-          _details(overdue: true),
+          id: _overdueRepeatBase + i,
+          title: 'Marine Safe',
+          body: 'OVERDUE return from $rampName — open app to acknowledge',
+          scheduledDate: tz.TZDateTime.from(when, tz.local),
+          notificationDetails: _details(overdue: true),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
         );
       }
     }
@@ -151,25 +147,21 @@ class TripNotifications {
     Future<void> zonedSafe(int id, String title, String body, DateTime when, bool overdue) async {
       try {
         await _plugin.zonedSchedule(
-          id,
-          title,
-          body,
-          tz.TZDateTime.from(when, tz.local),
-          _details(overdue: overdue),
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime.from(when, tz.local),
+          notificationDetails: _details(overdue: overdue),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
         );
       } catch (_) {
         await _plugin.zonedSchedule(
-          id,
-          title,
-          body,
-          tz.TZDateTime.from(when, tz.local),
-          _details(overdue: overdue),
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime.from(when, tz.local),
+          notificationDetails: _details(overdue: overdue),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
         );
       }
     }
