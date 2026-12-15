@@ -22,13 +22,13 @@ class OverdueNotificationService {
       );
 
       await _plugin.zonedSchedule(
-        id,
-        'Marine Safe',
-        i == 0
+        id: id,
+        title: 'Marine Safe',
+        body: i == 0
             ? 'You are now OVERDUE. Please check in.'
             : 'Still overdue. Please confirm you are safe.',
-        scheduledTime,
-        const NotificationDetails(
+        scheduledDate: scheduledTime,
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'overdue_channel',
             'Overdue Alerts',
@@ -43,8 +43,6 @@ class OverdueNotificationService {
           ),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-        UILocalNotificationDateInterpretation.absoluteTime,
       );
     }
   }
@@ -52,7 +50,7 @@ class OverdueNotificationService {
   /// Cancel all overdue alerts
   static Future<void> cancelOverdueNotifications() async {
     for (int i = 0; i < maxAlerts; i++) {
-      await _plugin.cancel(baseId + i + 1);
+      await _plugin.cancel(id: baseId + i + 1);
     }
   }
 }

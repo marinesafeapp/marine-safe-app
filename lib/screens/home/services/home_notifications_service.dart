@@ -45,7 +45,7 @@ class HomeNotificationsService {
     );
 
     const settings = InitializationSettings(android: androidInit, iOS: iosInit);
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
 
     try {
       final android = _plugin.resolvePlatformSpecificImplementation<
@@ -96,14 +96,14 @@ class HomeNotificationsService {
 
   Future<void> cancelTripNotifications() async {
     if (kIsWeb) return;
-    await _plugin.cancel(notifApproachingId);
-    await _plugin.cancel(notifOverdueId);
+    await _plugin.cancel(id: notifApproachingId);
+    await _plugin.cancel(id: notifOverdueId);
   }
 
   Future<void> cancelOverdueRepeats() async {
     if (kIsWeb) return;
     for (int id = overdueRepeatBase + 1; id <= overdueRepeatBase + 12; id++) {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     }
   }
 
@@ -119,14 +119,12 @@ class HomeNotificationsService {
     print('Scheduling id=$id at $when (tz=${tz.local.name})');
 
     await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      when,
-      details,
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: when,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-      UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -216,10 +214,10 @@ class HomeNotificationsService {
     if (kIsWeb) return;
     await init();
     await _plugin.show(
-      notifOverdueId,
-      'Marine Safe',
-      'OVERDUE return from $rampName — open app to acknowledge',
-      _details(overdue: true),
+      id: notifOverdueId,
+      title: 'Marine Safe',
+      body: 'OVERDUE return from $rampName — open app to acknowledge',
+      notificationDetails: _details(overdue: true),
     );
   }
 

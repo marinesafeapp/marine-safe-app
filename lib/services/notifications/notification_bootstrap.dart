@@ -34,7 +34,7 @@ Future<void> initNotifications() async {
     requestBadgePermission: false,
   );
   const settings = InitializationSettings(android: androidInit, iOS: iosInit);
-  await plugin.initialize(settings);
+  await plugin.initialize(settings: settings);
 
   // Android 13+: POST_NOTIFICATIONS permission is requested later (manual button).
   try {

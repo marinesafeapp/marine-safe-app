@@ -68,10 +68,10 @@ Future<void> tripServiceOnStart(ServiceInstance service) async {
               ? 'Return from $rampName — open app to acknowledge'
               : 'Tracking to $rampName (ETA set)');
       await plugin.show(
-        _foregroundNotifId,
-        title,
-        body,
-        NotificationDetails(
+        id: _foregroundNotifId,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             'Marine Safe Trip',
@@ -102,7 +102,7 @@ Future<void> tripServiceOnStart(ServiceInstance service) async {
           android: androidInit,
           iOS: iosInit,
         );
-        await plugin.initialize(initSettings);
+        await plugin.initialize(settings: initSettings);
         if (Platform.isAndroid) {
           final android = plugin.resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();

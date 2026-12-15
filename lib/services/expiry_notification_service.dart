@@ -15,7 +15,7 @@ class ExpiryNotificationService {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
 
-    await _plugin.initialize(initSettings);
+    await _plugin.initialize(settings: initSettings);
 
     final android = _plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -36,10 +36,10 @@ class ExpiryNotificationService {
   // ✅ quick “does it show at all?” test
   Future<void> showTestNow() async {
     await _plugin.show(
-      999,
-      'Marine Safe Test',
-      'If you see this, notifications are working.',
-      const NotificationDetails(
+      id: 999,
+      title: 'Marine Safe Test',
+      body: 'If you see this, notifications are working.',
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,
@@ -53,12 +53,12 @@ class ExpiryNotificationService {
   Future<void> cancelAll() => _plugin.cancelAll();
 
   /// Cancel a single notification by id (e.g. so we don't cancel trip notifications).
-  Future<void> cancel(int id) async => _plugin.cancel(id);
+  Future<void> cancel(int id) async => _plugin.cancel(id: id);
 
   /// Cancel multiple notification ids (e.g. 6000-6099 for expiry alerts).
   Future<void> cancelIds(Iterable<int> ids) async {
     for (final id in ids) {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     }
   }
 
@@ -70,11 +70,11 @@ class ExpiryNotificationService {
       DateTime when,
       ) async {
     await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      tz.TZDateTime.from(when, tz.local),
-      const NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,
@@ -83,9 +83,6 @@ class ExpiryNotificationService {
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-      UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: null,
     );
   }
 }
