@@ -56,6 +56,12 @@ build/
 android/key.properties
 android/upload-keystore.jks
 
+# App Store Connect API credentials (local only).
+# Keep asc/asc.env.example committed. Never commit a real key.
+asc/asc.env
+asc/*.p8
+AuthKey_*.p8
+
 # Node / Firebase Functions
 node_modules/
 functions/node_modules/
