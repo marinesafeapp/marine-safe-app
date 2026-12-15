@@ -82,12 +82,13 @@
       align-items: center;
       justify-content: center;
       padding: 14px 24px;
-      min-height: 44px;
-      min-width: 44px;
+      min-height: 48px;
+      min-width: 48px;
       font-family: inherit;
       font-weight: 700;
       font-size: 0.95rem;
-      border-radius: 12px;
+      letter-spacing: 0.2px;
+      border-radius: 14px;
       text-decoration: none;
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s;
@@ -95,22 +96,19 @@
     }
     .btn-primary {
       background: var(--accent);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(44, 182, 255, 0.35);
+      color: #062033;
+      box-shadow: none;
     }
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(44, 182, 255, 0.45);
-    }
+    .btn-primary:hover { background: #1aa4ee; }
+    .btn-primary:active { background: #0e92d6; transform: none; }
     .btn-outline {
       background: transparent;
-      color: var(--accent);
-      border: 2px solid var(--accent);
+      color: #fff;
+      border: 1.5px solid rgba(44, 182, 255, 0.75);
+      border-radius: 14px;
     }
-    .btn-outline:hover {
-      background: var(--accent-soft);
-      transform: translateY(-1px);
-    }
+    .btn-outline:hover { background: rgba(44, 182, 255, 0.08); }
+    .btn-outline:active { background: rgba(44, 182, 255, 0.16); transform: none; }
 
     /* Hero — enough top padding to clear fixed header + safe area */
     .hero {

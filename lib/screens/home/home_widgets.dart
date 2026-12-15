@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/marine_buttons.dart';
+
 BoxDecoration glassCard() {
   return BoxDecoration(
     color: Colors.white.withValues(alpha:0.06),
@@ -8,23 +10,9 @@ BoxDecoration glassCard() {
   );
 }
 
-ButtonStyle primaryButton(Color accent) {
-  return ElevatedButton.styleFrom(
-    backgroundColor: accent.withValues(alpha:0.22),
-    foregroundColor: Colors.white,
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  );
-}
+ButtonStyle primaryButton(Color accent) => MarineButtons.primary(background: accent);
 
-ButtonStyle outlineButton(Color accent) {
-  return OutlinedButton.styleFrom(
-    foregroundColor: Colors.white,
-    side: BorderSide(color: accent.withValues(alpha:0.6)),
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  );
-}
+ButtonStyle outlineButton(Color accent) => MarineButtons.outline(accentColor: accent);
 
 Widget sectionTitle(Color accent, IconData icon, String title) {
   return Row(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/marine_buttons.dart';
+
 class TripScreen extends StatefulWidget {
   const TripScreen({super.key});
 
@@ -123,7 +125,7 @@ class _TripScreenState extends State<TripScreen> {
                 ElevatedButton(onPressed: _startTrip, child: const Text("START TRIP")),
               if (tripActive)
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.black),
+                  style: MarineButtons.destructive(),
                   onPressed: _endTrip,
                   child: const Text("END TRIP"),
                 ),

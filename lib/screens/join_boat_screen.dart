@@ -98,9 +98,9 @@ class _JoinBoatScreenState extends State<JoinBoatScreen> {
                 onPressed: _loading ? null : _join,
                 child: _loading
                     ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
                       )
                     : const Text('Join'),
               ),

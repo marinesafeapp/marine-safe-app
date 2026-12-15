@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/compliance_service.dart';
+import '../../../theme/marine_buttons.dart';
 
 class ComplianceDisclaimerDialog {
   static Future<bool> show(
@@ -72,10 +73,7 @@ class ComplianceDisclaimerDialog {
             child: const Text("GO BACK"),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-            ),
+            style: MarineButtons.destructive(),
             onPressed: () => Navigator.pop(context, true),
             child: const Text("PROCEED ANYWAY"),
           ),

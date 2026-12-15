@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/user_profile_service.dart';
+import '../theme/marine_buttons.dart';
 
 /// Pro / paid tier: multiple vessels, invite crew. Upgrade entry point.
 class ProScreen extends StatefulWidget {
@@ -100,19 +101,12 @@ class _ProScreenState extends State<ProScreen> {
                       if (_isPro)
                         OutlinedButton(
                           onPressed: () => _togglePro(false),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white70,
-                            side: const BorderSide(color: Colors.white38),
-                          ),
+                          style: MarineButtons.outlineNeutral(),
                           child: const Text("Disable Pro"),
                         )
                       else
                         FilledButton(
                           onPressed: () => _togglePro(true),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: _accent,
-                            foregroundColor: Colors.white,
-                          ),
                           child: const Text("Enable Pro"),
                         ),
                     ],

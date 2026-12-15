@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/vessel.dart';
+import '../theme/marine_buttons.dart';
 import '../services/boat_service.dart';
 import '../services/expiry_notification_scheduler.dart';
 import '../services/user_profile_service.dart';
@@ -351,7 +352,7 @@ class _BoatDetailsScreenState extends State<BoatDetailsScreen> {
               onPressed: _loaded && !_saving ? _save : null,
               child: _saving
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54))
-                  : const Text("Save", style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2CB6FF))),
+                  : const Text("Save"),
             ),
         ],
       ),
@@ -416,12 +417,13 @@ class _BoatDetailsScreenState extends State<BoatDetailsScreen> {
                             height: 52,
                             child: ElevatedButton(
                               onPressed: _saving ? null : _save,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _accent,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                              child: _saving ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text("Save boat details", style: TextStyle(fontWeight: FontWeight.w800)),
+                              child: _saving
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                                    )
+                                  : const Text("Save boat details"),
                             ),
                           ),
                         ],
@@ -527,13 +529,7 @@ class _BoatDetailsScreenState extends State<BoatDetailsScreen> {
                     MaterialPageRoute(builder: (_) => const ProScreen()),
                   ).then((_) => _load()),
                   icon: const Icon(Icons.workspace_premium_rounded, size: 20),
-                  label: const Text("Go Pro", style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _accent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
+                  label: const Text("Go Pro"),
                 ),
               ),
             ],
@@ -934,7 +930,11 @@ class _BoatDetailsScreenState extends State<BoatDetailsScreen> {
         content: Text('Remove "${v.name.isEmpty ? _labelForType(v.type) : v.name}"? Its safety gear data will remain until you add a vessel with the same ID.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Delete', style: TextStyle(color: Colors.red.shade400))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: MarineButtons.text(foreground: MarineButtons.danger),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -1119,9 +1119,14 @@ class _BoatDetailsScreenState extends State<BoatDetailsScreen> {
           ),
           TextButton(
             onPressed: () => _pickDate(current: value, onPicked: (d) { onPicked(d); setModalState(() {}); }),
-            child: Text(value == null ? 'Set' : 'Change', style: TextStyle(color: _accent)),
+            child: Text(value == null ? 'Set' : 'Change'),
           ),
-          if (value != null) TextButton(onPressed: () { onClear(); setModalState(() {}); }, child: const Text('Clear', style: TextStyle(color: Colors.white54))),
+          if (value != null)
+            TextButton(
+              onPressed: () { onClear(); setModalState(() {}); },
+              style: MarineButtons.text(foreground: Colors.white54),
+              child: const Text('Clear'),
+            ),
         ],
       ),
     );
@@ -1152,12 +1157,13 @@ class _BoatDetailsScreenState extends State<BoatDetailsScreen> {
           ),
           TextButton(
             onPressed: () => _pickDate(current: value, onPicked: onPicked),
-            child: Text(value == null ? "Set" : "Change", style: TextStyle(color: _accent, fontWeight: FontWeight.w600)),
+            child: Text(value == null ? "Set" : "Change"),
           ),
           if (value != null)
             TextButton(
               onPressed: onClear,
-              child: const Text("Clear", style: TextStyle(color: Colors.white54, fontSize: 12)),
+              style: MarineButtons.text(foreground: Colors.white54),
+              child: const Text("Clear"),
             ),
         ],
       ),

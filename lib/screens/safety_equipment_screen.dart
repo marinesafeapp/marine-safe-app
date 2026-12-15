@@ -345,10 +345,6 @@ class _SafetyEquipmentScreenState extends State<SafetyEquipmentScreen> {
                   },
                   icon: const Icon(Icons.directions_boat),
                   label: const Text('Open Boat Details'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _accent,
-                    foregroundColor: Colors.white,
-                  ),
                 ),
               ],
             ),
@@ -641,16 +637,7 @@ class _SafetyEquipmentScreenState extends State<SafetyEquipmentScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _accent,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              child: const Text(
-                'Save safety equipment',
-                style: TextStyle(fontWeight: FontWeight.w900),
-              ),
+              child: const Text('Save safety equipment'),
             ),
           ),
         ],

@@ -13,6 +13,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 
 import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
+import 'theme/marine_buttons.dart';
 import 'services/notifications/notification_bootstrap.dart';
 import 'services/trip_foreground_service.dart' show tripServiceOnStart;
 
@@ -80,7 +81,7 @@ class MarineSafeApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Marine Safe',
-      theme: ThemeData.dark(),
+      theme: MarineButtons.theme(),
       home: const SplashScreen(),
     );
   }
