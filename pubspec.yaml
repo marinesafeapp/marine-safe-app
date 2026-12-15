@@ -58,7 +58,8 @@ dependencies:
   android_intent_plus: ^5.3.0
 
   # Formatting (used by safety_equipment_screen etc.)
-  intl: ^0.19.0
+  # Flutter 3.50's flutter_localizations requires intl ^0.20.3.
+  intl: ^0.20.3
 
   # QR code for invite crew
   qr_flutter: ^4.1.0
